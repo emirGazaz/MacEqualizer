@@ -147,11 +147,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func showWindow() {
         if window == nil {
-            let controller = NSHostingController(rootView: Panel(mixer: mixer))
-            controller.sizingOptions = [.preferredContentSize, .intrinsicContentSize]
-            let main = NSWindow(contentViewController: controller)
+            let panel = Panel(mixer: mixer, onResize: { [weak self] size in
+                DispatchQueue.main.async {
+                    guard let window = self?.window, window.contentView?.frame.size != size else { return }
+                    window.setContentSize(size)
+                    if let screen = window.screen {
+                        window.setFrame(window.constrainFrameRect(window.frame, to: screen), display: true)
+                    }
+                }
+            })
+            let content = NSHostingView(rootView: panel)
+            content.sizingOptions = []
+            let main = NSWindow(contentRect: NSRect(origin: .zero, size: content.fittingSize),
+                                styleMask: [.titled, .closable, .miniaturizable],
+                                backing: .buffered, defer: false)
+            main.contentView = content
             main.title = "MacEqualizer"
-            main.styleMask = [.titled, .closable, .miniaturizable]
             main.isReleasedWhenClosed = false
             main.center()
             window = main
@@ -225,6 +236,7 @@ struct LoginOption: View {
 struct Panel: View {
     @ObservedObject var mixer: Mixer
     var showWindow: (() -> Void)?
+    var onResize: ((CGSize) -> Void)?
     private var labels: [String] { mixer.profiles.advanced ? Mixer.advancedLabels : Mixer.labels }
     private var limit: Double { mixer.profiles.advanced ? 24 : 12 }
     private func presetGains(_ values: [Int]) -> [Int] {
@@ -319,6 +331,7 @@ struct Panel: View {
             }.controlSize(.small)
         }
         .padding(18).frame(width: 375).fixedSize(horizontal: false, vertical: true)
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { onResize?($0) }
         .onAppear { mixer.refresh() }
     }
 }
