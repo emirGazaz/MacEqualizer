@@ -1,3 +1,4 @@
+SIGN_IDENTITY ?= -
 APP = build/MacEqualizer.app
 TARGET = $(shell uname -m)-apple-macosx14.2
 .PHONY: build run test
@@ -11,11 +12,16 @@ build:
 	cp Info.plist "$$stage/Contents/" && \
 	mv build/MacEqualizer "$$stage/Contents/MacOS/" && \
 	strip -x "$$stage/Contents/MacOS/MacEqualizer" && \
-	codesign --force --sign - "$$stage" && \
+	codesign --force --sign "$(SIGN_IDENTITY)" "$$stage" && \
 	codesign --verify --strict "$$stage" && \
 	mkdir -p $(APP) && cp -RX "$$stage/Contents" $(APP)/ && \
 	codesign --verify $(APP) && \
 	rm -r "$$temp"
+
+# Use a consistent Apple Development identity for local privacy permissions.
+.PHONY: local
+local:
+	$(MAKE) build SIGN_IDENTITY="Apple Development"
 
 run: build
 	open $(APP)
@@ -29,6 +35,7 @@ test:
 	build/profile-tests
 
 .PHONY: release
+release: override SIGN_IDENTITY = -
 release: test build
 	ditto -c -k --norsrc --keepParent $(APP) build/MacEqualizer-$(shell uname -m).zip
 	cd build && shasum -a 256 MacEqualizer-$(shell uname -m).zip > SHA256SUMS.txt

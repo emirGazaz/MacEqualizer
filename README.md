@@ -8,13 +8,18 @@ SwiftUI and Core Audio. No extra audio driver or third-party dependency.
 - Switch from **Türkçe** to **English** at the top of the window.
 
 Build with `make run` using Xcode or Command Line Tools. The equalizer
-starts off. Turn it on and grant system audio access when prompted.
+starts enabled. Closing the window keeps it running. Turn it on and grant system audio access when prompted.
 Audio is processed locally and never saved. Start at low volume and lower
 the preamp before boosting bands. Only the default stereo output is processed.
 
 The first release is a preview. The binary is ad hoc signed and has not
 been notarized by Apple. macOS may block the download. You can build
 from source instead.
+
+For local development, use `make local` with an Apple Development certificate
+and open `build/MacEqualizer.app`. Reusing the same signing identity helps
+macOS recognize the app across builds. The default ad hoc signature can
+cause a new permission prompt when the binary changes.
 
 ## Türkçe
 
@@ -49,7 +54,7 @@ kopyalanır. Sonrasında her cihazın iki modu ayrı kaydedilir. Sıfırla yaln�
 seçili modu etkiler. Yüksek kazanç seste bozulmaya yol açabilir. Bantları
 yükseltmeden önce ön kazancı düşürün.
 
-Anahtar her açılışta kapalıdır. İlk etkinleştirmede macOS sistem sesi erişimi
+Ekolayzır uygulama başlatıldığında açıktır. Pencereyi kapatıp açmak anahtarı değiştirmez. İlk etkinleştirmede macOS sistem sesi erişimi
 isteyebilir. Ses cihazda anlık işlenir, kaydedilmez. Ses kesilirse anahtarı
 kapatın ve Sistem Ayarları > Gizlilik ve Güvenlik bölümündeki sistem sesi
 iznini kontrol edin.

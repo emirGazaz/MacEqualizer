@@ -132,6 +132,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         showWindow()
+        // Start only on launch. Reopening a window must respect a manual bypass.
+        mixer.toggle(true)
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

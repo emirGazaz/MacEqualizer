@@ -1,0 +1,32 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and test Apple silicon package
+        run: |
+          test "$(uname -m)" = arm64
+          test "$GITHUB_REF_NAME" = "v$(plutil -extract CFBundleShortVersionString raw Info.plist)"
+          make release
+          cd build
+          shasum -a 256 -c SHA256SUMS.txt
+          ditto -x -k MacEqualizer-arm64.zip verify
+          codesign --verify --strict verify/MacEqualizer.app
+      - name: Publish preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease \
+            --title "MacEqualizer $GITHUB_REF_NAME" --notes-file RELEASE_NOTES.md \
+            build/MacEqualizer-arm64.zip build/SHA256SUMS.txt
