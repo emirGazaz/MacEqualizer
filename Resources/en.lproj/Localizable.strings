@@ -27,3 +27,12 @@
 "Çıkış biçimi uyumsuz. 44,1 veya 48 kHz stereo dene." = "Incompatible output format. Try 44.1 or 48 kHz stereo.";
 "Ses başlatılamadı. Sistem sesi iznini kontrol et." = "Couldn’t start audio. Check system audio recording permission.";
 "Gelişmiş" = "Advanced";
+"Ayarlarım" = "My presets";
+"Farklı kaydet" = "Save as";
+"Ayar adı" = "Preset name";
+"Kaydet" = "Save";
+"Üzerine yaz" = "Overwrite";
+"Vazgeç" = "Cancel";
+"Kayıtlı ayarı sil" = "Delete preset";
+"Sil" = "Delete";
+"bant" = "bands";

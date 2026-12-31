@@ -71,3 +71,43 @@ struct Profiles: Codable, Equatable {
         return name
     }
 }
+
+// A preset is a snapshot, independent of device IDs and subsequent slider changes.
+struct PresetLibrary {
+    private(set) var entries: [String: [Int]] = [:]
+
+    init(data: Data?) {
+        if let data, let saved = try? JSONDecoder().decode([String: [Int]].self, from: data) {
+            for (name, values) in saved { save(name, gains: values) }
+        }
+    }
+
+    var names: [String] {
+        entries.keys.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
+    func existingName(_ name: String) -> String? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return entries.keys.first { $0.caseInsensitiveCompare(trimmed) == .orderedSame }
+    }
+
+    @discardableResult
+    mutating func save(_ name: String, gains: [Int], replace: Bool = false) -> Bool {
+        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !clean.isEmpty, clean.count <= 40, [6, 11].contains(gains.count) else { return false }
+        let limit = gains.count == 6 ? 12 : 24
+        guard gains.allSatisfy({ (-limit...limit).contains($0) }) else { return false }
+        let existing = existingName(clean)
+        guard existing == nil || replace else { return false }
+        entries[existing ?? clean] = gains
+        return true
+    }
+
+    mutating func remove(_ name: String) { entries.removeValue(forKey: name) }
+
+    func load(_ name: String, into profiles: inout Profiles) {
+        guard let gains = entries[name], !profiles.selected.isEmpty else { return }
+        profiles.advanced = gains.count == 11
+        profiles.gains = gains
+    }
+}

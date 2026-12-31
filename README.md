@@ -9,6 +9,14 @@ SwiftUI and Core Audio. No extra audio driver or third-party dependency.
 - Keep separate settings for each output device and mode.
 - Switch from **Türkçe** to **English** at the top of the window.
 
+### Custom presets
+
+Adjust the sliders, click **Save as**, enter a name and click **Save**.
+Choose a saved preset from **My presets** to load its bands, preamp and mode
+on the selected device. Moving sliders leaves the saved copy unchanged.
+Use the same name and click **Overwrite** to update it, or choose **Delete preset**
+from the menu. Presets stay on your Mac and work across output devices.
+
 Build with `make run` using Xcode or Command Line Tools. The equalizer
 starts enabled. Closing the window keeps it running. Turn it on and grant system audio access when prompted.
 Audio is processed locally and never saved. Start at low volume and lower
@@ -60,6 +68,14 @@ Ekolayzır uygulama başlatıldığında açıktır. Pencereyi kapatıp açmak a
 isteyebilir. Ses cihazda anlık işlenir, kaydedilmez. Ses kesilirse anahtarı
 kapatın ve Sistem Ayarları > Gizlilik ve Güvenlik bölümündeki sistem sesi
 iznini kontrol edin.
+
+## Özel ayarlar
+
+Bantları ve ön kazancı ayarlayın. **Farklı kaydet** ile ad verip **Kaydet**
+düğmesine basın. **Ayarlarım** menüsünden seçim yaptığınızda kayıtlı mod ve
+değerler seçili cihaza uygulanır. Sonraki değişiklikler kaydı etkilemez.
+Güncellemek için aynı adı girip **Üzerine yaz** düğmesine basın. Silmek için
+menüden **Kayıtlı ayarı sil** seçeneğini kullanın. Kayıtlar Mac’inizde saklanır.
 
 ## Cihaz profilleri
 

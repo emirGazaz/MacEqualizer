@@ -1,5 +1,7 @@
 MacEqualizer is a lightweight menu bar equalizer for macOS 14.2 or later.
 
+- Save named presets and reuse them on any output device from the menu bar or main window
+- Restore the correct band count and preamp automatically, overwrite or delete saved presets
 - Persistent menu bar button with clearer active and bypass indicators
 - Five bands at ±12 dB or ten bands at ±24 dB with Advanced enabled
 - Independent basic and advanced settings for each audio output

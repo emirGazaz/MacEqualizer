@@ -38,6 +38,28 @@ struct ProfileTests {
         precondition(!reloaded.advanced && reloaded.gains.count == 6)
         reloaded.refresh(outputs: outputs, current: "a")
         precondition(reloaded.advanced && reloaded.gains[0] == 24 && reloaded.gains[10] == -24)
+        var library = PresetLibrary(data: nil)
+        let advanced = reloaded.gains
+        precondition(library.save("  Gece 🎧  ", gains: advanced))
+        precondition(!library.save("gece 🎧", gains: [1, 2, 3, 4, 5, -6]))
+        precondition(!library.save("  ", gains: advanced))
+        precondition(!library.save("Invalid", gains: [0]))
+        precondition(!library.save("Clipped", gains: [0, 0, 0, 0, 0, 13]))
+        reloaded.gains[0] = 0
+        let original = reloaded.activeGains
+        reloaded.selected = "b"
+        let simple = reloaded.gains
+        precondition(library.save("Voice", gains: simple))
+        var decoded = PresetLibrary(data: try JSONEncoder().encode(library.entries))
+        decoded.load("Gece 🎧", into: &reloaded)
+        precondition(reloaded.advanced && reloaded.gains == advanced && reloaded.activeGains == original)
+        decoded.load("Voice", into: &reloaded)
+        precondition(!reloaded.advanced && reloaded.gains == simple)
+        precondition(decoded.save("VOICE", gains: advanced, replace: true))
+        precondition(decoded.names.count == 2 && decoded.entries["Voice"] == advanced)
+        decoded.remove("Voice")
+        precondition(decoded.names == ["Gece 🎧"] && reloaded.gains == simple)
+        print("Custom preset persistence, validation, overwrite, deletion and device isolation passed")
         print("Advanced mode migration and independent settings passed")
         print("Profile switching, offline edits, duplicate names and persistence passed")
     }

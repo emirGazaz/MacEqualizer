@@ -27,6 +27,11 @@ final class Mixer: ObservableObject {
     @Published var language = Language(rawValue: UserDefaults.standard.string(forKey: "language") ?? "") ?? .tr {
         didSet { UserDefaults.standard.set(language.rawValue, forKey: "language") }
     }
+    @Published var library = PresetLibrary(data: UserDefaults.standard.data(forKey: "customPresets")) {
+        didSet {
+            UserDefaults.standard.set(try? JSONEncoder().encode(library.entries), forKey: "customPresets")
+        }
+    }
     private let audio = Audio()
     private var errorCode: Int32 = 0
     var localizedMessage: String? {
@@ -278,6 +283,72 @@ struct LoginOption: View {
     }
 }
 
+struct CustomPresets: View {
+    @ObservedObject var mixer: Mixer
+    @State private var editing = false
+    @State private var name = ""
+    @State private var deleting: String?
+    @FocusState private var focused: Bool
+    private var language: Language { mixer.language }
+
+    var body: some View {
+        let names = mixer.library.names
+        let current = names.first { mixer.library.entries[$0] == mixer.profiles.gains }
+        HStack {
+            if let deleting {
+                Text("“\(deleting)”").lineLimit(1)
+                Spacer()
+                Button(language.text("Vazgeç")) { self.deleting = nil }
+                Button(language.text("Sil"), role: .destructive) {
+                    mixer.library.remove(deleting)
+                    self.deleting = nil
+                }
+            } else if editing {
+                let duplicate = mixer.library.existingName(name) != nil
+                TextField(language.text("Ayar adı"), text: $name)
+                    .focused($focused)
+                    .onAppear { focused = true }
+                    .onChange(of: name) { _, value in
+                        if value.count > 40 { name = String(value.prefix(40)) }
+                    }
+                Button(language.text("Vazgeç")) { editing = false }
+                Button(language.text(duplicate ? "Üzerine yaz" : "Kaydet")) {
+                    if mixer.library.save(name, gains: mixer.profiles.gains, replace: duplicate) {
+                        editing = false
+                    }
+                }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            } else {
+                Menu {
+                    ForEach(names, id: \.self) { key in
+                        let count = (mixer.library.entries[key]?.count ?? 1) - 1
+                        Button {
+                            var next = mixer.profiles
+                            mixer.library.load(key, into: &next)
+                            mixer.profiles = next
+                        } label: {
+                            Text("\(key) · \(count) \(language.text("bant"))")
+                        }
+                    }
+                    Divider()
+                    Menu(language.text("Kayıtlı ayarı sil")) {
+                        ForEach(names, id: \.self) { key in
+                            Button(key) { deleting = key }
+                        }
+                    }
+                } label: {
+                    Text(current ?? language.text("Ayarlarım")).lineLimit(1)
+                }.disabled(names.isEmpty)
+                Button(language.text("Farklı kaydet"), systemImage: "plus") {
+                    name = ""
+                    editing = true
+                }.fixedSize()
+            }
+        }
+        .controlSize(.small)
+        .onChange(of: mixer.profiles.selected) { editing = false; deleting = nil }
+    }
+}
+
 struct Panel: View {
     @ObservedObject var mixer: Mixer
     var showWindow: (() -> Void)?
@@ -354,6 +425,7 @@ struct Panel: View {
                 }
             }
             .disabled(mixer.profiles.selected.isEmpty)
+            CustomPresets(mixer: mixer).disabled(mixer.profiles.selected.isEmpty)
             ForEach(Array(labels.enumerated()), id: \.element) { i, label in
                 if i == labels.count - 1 { Divider() }
                 HStack {
