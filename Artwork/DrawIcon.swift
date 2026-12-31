@@ -43,7 +43,7 @@ func draw(_ size: Int, to path: String, menu: Bool = false, bypass: Bool = false
     ctx.scaleBy(x: factor, y: factor)
     if menu {
         ctx.setFillColor(color(0))
-        for (index, height) in (bypass ? [4, 4, 4, 4, 4] : [6, 16, 8, 16, 6]).enumerated() {
+        for (index, height) in (bypass ? [6, 10, 4, 10, 6] : [6, 16, 8, 16, 6]).enumerated() {
             ctx.addPath(capsule(CGFloat(2 + 3 * index), CGFloat(9 - height / 2), 2, CGFloat(height), 1))
             ctx.fillPath()
         }

@@ -129,11 +129,66 @@ final class Mixer: ObservableObject {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let mixer = Mixer()
     private var window: NSWindow?
+    private var statusItem: NSStatusItem?
+    private var statusUpdates: AnyCancellable?
+    private let popover = NSPopover()
+
+    private func installStatusItem() {
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        statusItem = item
+        item.autosaveName = "MacEqualizer"
+        item.isVisible = true
+        guard let button = item.button else { return }
+        button.target = self
+        button.action = #selector(togglePopover)
+        button.toolTip = "MacEqualizer"
+        button.setAccessibilityLabel("MacEqualizer")
+        statusUpdates = mixer.$enabled.removeDuplicates().sink { [weak button] enabled in
+            let name = enabled ? "EqualizerTemplate" : "BypassTemplate"
+            let image = NSImage(named: name) ?? NSImage(systemSymbolName: "waveform", accessibilityDescription: "MacEqualizer")
+            image?.isTemplate = true
+            image?.size = NSSize(width: 18, height: 18)
+            button?.image = image
+            button?.title = image == nil ? "EQ" : ""
+        }
+        popover.behavior = .transient
+        popover.animates = false
+        let panel = Panel(mixer: mixer, showWindow: { [weak self] in self?.showWindow() },
+                          onResize: { [weak self] size in
+            DispatchQueue.main.async {
+                guard let self, self.popover.contentSize != size else { return }
+                self.popover.contentSize = size
+            }
+        })
+        let controller = NSHostingController(rootView: panel)
+        controller.sizingOptions = []
+        popover.contentViewController = controller
+        popover.contentSize = controller.view.fittingSize
+    }
+
+    @objc private func togglePopover() {
+        guard let button = statusItem?.button else { return }
+        if popover.isShown {
+            popover.performClose(nil)
+        } else {
+            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        }
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        installStatusItem()
         showWindow()
         // Start only on launch. Reopening a window must respect a manual bypass.
         mixer.toggle(true)
+        if CommandLine.arguments.contains("--check-menu") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+                guard let self, let item = self.statusItem, let button = item.button,
+                      let bar = button.window else { return }
+                let onScreen = NSScreen.screens.contains { $0.frame.intersects(bar.frame) }
+                let report = "item=\(item.isVisible) onScreen=\(onScreen) frame=\(bar.frame) image=\(String(describing: button.image?.size)) panel=\(self.popover.contentSize)"
+                FileHandle.standardError.write(Data(report.utf8))
+            }
+        }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -148,6 +203,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func showWindow() {
+        popover.performClose(nil)
         if window == nil {
             let panel = Panel(mixer: mixer, onResize: { [weak self] size in
                 DispatchQueue.main.async {
@@ -178,21 +234,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 struct MacEqualizer: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     var body: some Scene {
-        MenuBarExtra {
-            Panel(mixer: delegate.mixer, showWindow: delegate.showWindow)
-        } label: {
-            StatusIcon(mixer: delegate.mixer)
-        }
-        .menuBarExtraStyle(.window)
-    }
-}
-
-struct StatusIcon: View {
-    @ObservedObject var mixer: Mixer
-    var body: some View {
-        Image(mixer.enabled ? "EqualizerTemplate" : "BypassTemplate")
-            .renderingMode(.template)
-            .accessibilityLabel("MacEqualizer")
+        Settings { EmptyView() }
     }
 }
 

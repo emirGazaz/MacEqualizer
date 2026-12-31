@@ -1,6 +1,6 @@
 MacEqualizer is a lightweight menu bar equalizer for macOS 14.2 or later.
 
-- New app icon and matching menu bar indicators for active and bypass modes
+- Persistent menu bar button with clearer active and bypass indicators
 - Five bands at ±12 dB or ten bands at ±24 dB with Advanced enabled
 - Independent basic and advanced settings for each audio output
 - Flat, Bass, Vocals and Treble presets, adjustable preamp, English and Turkish UI
