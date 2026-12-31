@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleExecutable</key><string>MacEqualizer</string>
+    <key>CFBundleIdentifier</key><string>local.MacEqualizer</string>
+    <key>CFBundleName</key><string>MacEqualizer</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>LSMinimumSystemVersion</key><string>14.2</string>
+    <key>LSUIElement</key><true/>
+    <key>NSAudioCaptureUsageDescription</key>
+    <string>MacEqualizer, ekolayzır ayarlarını uygulamak için sistem sesini anlık işler. Ses kaydedilmez veya paylaşılmaz.</string>
+</dict>
+</plist>
