@@ -190,7 +190,8 @@ struct MacEqualizer: App {
 struct StatusIcon: View {
     @ObservedObject var mixer: Mixer
     var body: some View {
-        Image(systemName: mixer.enabled ? "waveform.circle.fill" : "waveform.circle")
+        Image(mixer.enabled ? "EqualizerTemplate" : "BypassTemplate")
+            .renderingMode(.template)
             .accessibilityLabel("MacEqualizer")
     }
 }
@@ -262,6 +263,9 @@ struct Panel: View {
     var body: some View {
         VStack(spacing: mixer.profiles.advanced ? 8 : 14) {
             HStack {
+                Image(nsImage: NSApp.applicationIconImage)
+                    .resizable().frame(width: 38, height: 38)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("MacEqualizer").font(.title3.bold())
                     Text(deviceName(mixer.profiles.active)).font(.caption).foregroundStyle(.secondary).lineLimit(1)

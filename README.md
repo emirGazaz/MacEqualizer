@@ -1,3 +1,5 @@
+<img src="Artwork/Logo.png" width="104" alt="MacEqualizer">
+
 # MacEqualizer
 
 A lightweight menu bar equalizer for macOS 14.2 and later. Built with
@@ -35,7 +37,7 @@ make run
 ```
 
 Uygulama açılınca kontrol penceresi görünür. Pencereyi kapatsanız da
-ses işleme devam eder. Menü çubuğundaki dalga simgesinden tüm ayarlara
+ses işleme devam eder. Menü çubuğundaki ekolayzır simgesinden tüm ayarlara
 ulaşabilir veya **Pencereyi aç** ile ana pencereyi geri getirebilirsiniz.
 Oturum açıldığında uygulamanın başlaması için ana pencerede **Mac’e girişte aç**
 seçeneğini işaretleyin. Uygulamayı tamamen kapatmak için **Çıkış** düğmesini kullanın.

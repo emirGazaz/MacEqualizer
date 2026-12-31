@@ -39,3 +39,10 @@ release: override SIGN_IDENTITY = -
 release: test build
 	ditto -c -k --norsrc --keepParent $(APP) build/MacEqualizer-$(shell uname -m).zip
 	cd build && shasum -a 256 MacEqualizer-$(shell uname -m).zip > SHA256SUMS.txt
+
+.PHONY: icons
+icons:
+	mkdir -p build/AppIcon.iconset
+	xcrun swiftc -O -module-cache-path build/modules Artwork/DrawIcon.swift -o build/draw-icon
+	build/draw-icon
+	iconutil -c icns build/AppIcon.iconset -o Resources/AppIcon.icns
