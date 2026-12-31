@@ -291,15 +291,26 @@ struct CustomPresets: View {
     @FocusState private var focused: Bool
     private var language: Language { mixer.language }
 
+    private func saveAs() {
+        guard editing else { return }
+        let duplicate = mixer.library.existingName(name) != nil
+        if mixer.library.save(name, gains: mixer.profiles.gains, replace: duplicate) {
+            mixer.profiles.presetName = mixer.library.existingName(name)
+            editing = false
+        }
+    }
+
     var body: some View {
         let names = mixer.library.names
-        let current = names.first { mixer.library.entries[$0] == mixer.profiles.gains }
+        let current = mixer.library.selectedName(in: mixer.profiles)
+        let changed = current.map { mixer.library.entries[$0] != mixer.profiles.gains } ?? false
         HStack {
             if let deleting {
                 Text("“\(deleting)”").lineLimit(1)
                 Spacer()
                 Button(language.text("Vazgeç")) { self.deleting = nil }
                 Button(language.text("Sil"), role: .destructive) {
+                    mixer.profiles.forgetPreset(deleting)
                     mixer.library.remove(deleting)
                     self.deleting = nil
                 }
@@ -307,16 +318,14 @@ struct CustomPresets: View {
                 let duplicate = mixer.library.existingName(name) != nil
                 TextField(language.text("Ayar adı"), text: $name)
                     .focused($focused)
+                    .onSubmit { saveAs() }
                     .onAppear { focused = true }
                     .onChange(of: name) { _, value in
                         if value.count > 40 { name = String(value.prefix(40)) }
                     }
                 Button(language.text("Vazgeç")) { editing = false }
-                Button(language.text(duplicate ? "Üzerine yaz" : "Kaydet")) {
-                    if mixer.library.save(name, gains: mixer.profiles.gains, replace: duplicate) {
-                        editing = false
-                    }
-                }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                Button(language.text(duplicate ? "Üzerine yaz" : "Kaydet"), action: saveAs)
+                    .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             } else {
                 Menu {
                     ForEach(names, id: \.self) { key in
@@ -336,8 +345,13 @@ struct CustomPresets: View {
                         }
                     }
                 } label: {
-                    Text(current ?? language.text("Ayarlarım")).lineLimit(1)
+                    Text((current ?? language.text("Ayarlarım")) + (changed ? " •" : "")).lineLimit(1)
                 }.disabled(names.isEmpty)
+                if current != nil {
+                    Button(language.text("Kaydet")) {
+                        mixer.library.updateSelected(in: mixer.profiles)
+                    }.disabled(!changed).fixedSize()
+                }
                 Button(language.text("Farklı kaydet"), systemImage: "plus") {
                     name = ""
                     editing = true
@@ -416,7 +430,10 @@ struct Panel: View {
             HStack(spacing: 6) {
                 ForEach(Mixer.presets.indices, id: \.self) { i in
                     let preset = Mixer.presets[i]
-                    Button { mixer.profiles.gains = presetGains(preset.1) } label: {
+                    Button {
+                        mixer.profiles.presetName = nil
+                        mixer.profiles.gains = presetGains(preset.1)
+                    } label: {
                         Text(language.text(preset.0)).frame(maxWidth: .infinity).padding(.vertical, 5)
                             .background(mixer.profiles.gains == presetGains(preset.1) ? Color.accentColor : .secondary.opacity(0.12),
                                         in: RoundedRectangle(cornerRadius: 7))
@@ -446,7 +463,10 @@ struct Panel: View {
                     LoginOption(language: language)
                 }
                 Spacer()
-                Button(language.text("Sıfırla")) { mixer.profiles.gains = presetGains(Mixer.presets[0].1) }
+                Button(language.text("Sıfırla")) {
+                    mixer.profiles.presetName = nil
+                    mixer.profiles.gains = presetGains(Mixer.presets[0].1)
+                }
                 Button(language.text("Çıkış")) { mixer.toggle(false); NSApp.terminate(nil) }.keyboardShortcut("q")
             }.controlSize(.small)
         }

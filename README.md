@@ -11,11 +11,11 @@ SwiftUI and Core Audio. No extra audio driver or third-party dependency.
 
 ### Custom presets
 
-Adjust the sliders, click **Save as**, enter a name and click **Save**.
+Adjust the sliders, click **Save as**, enter a name and press **Enter** or click **Save**.
 Choose a saved preset from **My presets** to load its bands, preamp and mode
 on the selected device. Moving sliders leaves the saved copy unchanged.
-Use the same name and click **Overwrite** to update it, or choose **Delete preset**
-from the menu. Presets stay on your Mac and work across output devices.
+A dot marks unsaved edits. Click **Save** to update the selected preset in one
+click, or **Save as** to create a copy. Choose **Delete preset** to remove it. Presets stay on your Mac and work across output devices.
 
 Build with `make run` using Xcode or Command Line Tools. The equalizer
 starts enabled. Closing the window keeps it running. Turn it on and grant system audio access when prompted.
@@ -71,10 +71,10 @@ iznini kontrol edin.
 
 ## Özel ayarlar
 
-Bantları ve ön kazancı ayarlayın. **Farklı kaydet** ile ad verip **Kaydet**
-düğmesine basın. **Ayarlarım** menüsünden seçim yaptığınızda kayıtlı mod ve
+Bantları ve ön kazancı ayarlayın. **Farklı kaydet** ile ad verip **Enter** tuşuna veya **Kaydet** düğmesine basın. **Ayarlarım** menüsünden seçim yaptığınızda kayıtlı mod ve
 değerler seçili cihaza uygulanır. Sonraki değişiklikler kaydı etkilemez.
-Güncellemek için aynı adı girip **Üzerine yaz** düğmesine basın. Silmek için
+Kaydedilmemiş değişiklikler adın yanında bir noktayla gösterilir.
+**Kaydet** seçili ayarı tek tıkla günceller. Yeni bir kopya için **Farklı kaydet** kullanın. Silmek için
 menüden **Kayıtlı ayarı sil** seçeneğini kullanın. Kayıtlar Mac’inizde saklanır.
 
 ## Cihaz profilleri

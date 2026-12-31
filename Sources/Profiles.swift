@@ -6,6 +6,8 @@ struct Profiles: Codable, Equatable {
         var gains = [0, 0, 0, 0, 0, 0]
         var advanced: Bool?
         var advancedGains: [Int]?
+        var basicPreset: String?
+        var advancedPreset: String?
 
         var current: [Int] {
             get { advanced == true ? advancedGains ?? Profiles.expand(gains) : gains }
@@ -62,6 +64,21 @@ struct Profiles: Codable, Equatable {
         set { devices[selected]?.current = newValue }
     }
 
+    var presetName: String? {
+        get { advanced ? devices[selected]?.advancedPreset : devices[selected]?.basicPreset }
+        set {
+            if advanced { devices[selected]?.advancedPreset = newValue }
+            else { devices[selected]?.basicPreset = newValue }
+        }
+    }
+
+    mutating func forgetPreset(_ name: String) {
+        for id in Array(devices.keys) {
+            if devices[id]?.basicPreset == name { devices[id]?.basicPreset = nil }
+            if devices[id]?.advancedPreset == name { devices[id]?.advancedPreset = nil }
+        }
+    }
+
     var activeGains: [Int]? { devices[active]?.current }
 
     func label(_ uid: String) -> String {
@@ -109,5 +126,17 @@ struct PresetLibrary {
         guard let gains = entries[name], !profiles.selected.isEmpty else { return }
         profiles.advanced = gains.count == 11
         profiles.gains = gains
+        profiles.presetName = name
+    }
+
+    func selectedName(in profiles: Profiles) -> String? {
+        guard let name = profiles.presetName, entries[name]?.count == profiles.gains.count else { return nil }
+        return name
+    }
+
+    @discardableResult
+    mutating func updateSelected(in profiles: Profiles) -> Bool {
+        guard let name = selectedName(in: profiles) else { return false }
+        return save(name, gains: profiles.gains, replace: true)
     }
 }

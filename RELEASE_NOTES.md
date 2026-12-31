@@ -1,5 +1,7 @@
 MacEqualizer is a lightweight menu bar equalizer for macOS 14.2 or later.
 
+- Press Enter in **Save as** to save the named preset. Reusing a name overwrites it.
+- Update the selected preset with one click using **Save**. A dot marks unsaved edits.
 - Save named presets and reuse them on any output device from the menu bar or main window
 - Restore the correct band count and preamp automatically, overwrite or delete saved presets
 - Persistent menu bar button with clearer active and bypass indicators

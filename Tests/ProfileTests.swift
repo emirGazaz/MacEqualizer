@@ -59,6 +59,24 @@ struct ProfileTests {
         precondition(decoded.names.count == 2 && decoded.entries["Voice"] == advanced)
         decoded.remove("Voice")
         precondition(decoded.names == ["Gece 🎧"] && reloaded.gains == simple)
+        decoded.load("Gece 🎧", into: &reloaded)
+        reloaded.gains[0] = 9
+        precondition(decoded.entries["Gece 🎧"]?[0] == 24)
+        precondition(decoded.updateSelected(in: reloaded))
+        precondition(decoded.entries["Gece 🎧"]?[0] == 9 && decoded.names.count == 1)
+        reloaded.advanced = false
+        precondition(!decoded.updateSelected(in: reloaded))
+        reloaded.advanced = true
+        let afterSave = try JSONEncoder().encode(reloaded)
+        var restarted = Profiles(data: afterSave)
+        restarted.refresh(outputs: outputs, current: "b")
+        precondition(decoded.selectedName(in: restarted) == "Gece 🎧")
+        restarted.selected = "a"
+        precondition(!decoded.updateSelected(in: restarted))
+        restarted.forgetPreset("Gece 🎧")
+        restarted.selected = "b"
+        precondition(!decoded.updateSelected(in: restarted))
+        print("One-click save, selection persistence and stale selection protection passed")
         print("Custom preset persistence, validation, overwrite, deletion and device isolation passed")
         print("Advanced mode migration and independent settings passed")
         print("Profile switching, offline edits, duplicate names and persistence passed")
